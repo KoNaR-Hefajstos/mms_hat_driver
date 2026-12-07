@@ -43,9 +43,15 @@ static void mms_hat_uart_poll_out(const struct device* dev, unsigned char out_ch
         return;
     }
 
+    unsigned int flags = irq_lock();
     chainbus_assert_cs(data->slot, true);
     uart_poll_out(cfg->parent_uart, out_char);
+    bool tx_done = WAIT_FOR(uart_irq_tx_complete(cfg->parent_uart) != 0, 2000, k_busy_wait(1));
     chainbus_assert_cs(data->slot, false);
+    irq_unlock(flags);
+    if (!tx_done) {
+        LOG_ERR("UART TX timeout on bridge %s", dev->name);
+    }
 }
 
 static int mms_hat_uart_err_check(const struct device* dev) {
