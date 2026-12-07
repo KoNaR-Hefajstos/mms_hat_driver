@@ -55,6 +55,7 @@ config MMS_HAT_UART_BRIDGE
 	default y
 	depends on MMS_HAT
 	depends on SERIAL
+	select UART_INTERRUPT_DRIVEN if SERIAL_SUPPORT_INTERRUPT
 	help
 	  Enable virtual UART bridge driver that routes transfers to 
 	  parent controller while managing slot CS lines.
